@@ -15,7 +15,6 @@ jobs:
       - name: Build with buildozer
         run: |
           pip install buildozer cython==0.29.33
-          buildozer init
           buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
