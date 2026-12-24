@@ -22,6 +22,16 @@ jobs:
       - name: Install fresh buildozer
         run: pip install cython==0.29.33 "git+https://github.com/kivy/buildozer.git"
 
+      - name: Install Android SDK
+        run: |
+          mkdir -p $HOME/android-sdk/cmdline-tools
+          curl -L -o /tmp/tools.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+          unzip -q /tmp/tools.zip -d $HOME/android-sdk/cmdline-tools
+          mv $HOME/android-sdk/cmdline-tools/cmdline-tools $HOME/android-sdk/cmdline-tools/latest
+          yes | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/android-sdk --licenses
+          $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/android-sdk "build-tools;33.0.1" "platforms;android-31" "platform-tools"
+          echo "ANDROIDSDK=$HOME/android-sdk" >> $GITHUB_ENV
+
       - name: Build with buildozer
         run: buildozer -v android debug
 
