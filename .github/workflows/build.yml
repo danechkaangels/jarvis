@@ -29,6 +29,7 @@ jobs:
           curl -L -o /tmp/tools.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
           unzip -q /tmp/tools.zip -d $SDK/cmdline-tools
           mv $SDK/cmdline-tools/cmdline-tools $SDK/cmdline-tools/latest
+          chmod +x $SDK/cmdline-tools/latest/bin/sdkmanager
           yes | $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK --licenses
           $SDK/cmdline-tools/latest/bin/sdkmanager --sdk_root=$SDK "build-tools;33.0.1" "platforms;android-31" "platform-tools"
 
@@ -36,6 +37,14 @@ jobs:
         run: |
           SDK=$HOME/.buildozer/android/platform/android-sdk
           cp -r $SDK/build-tools/33.0.1 $SDK/build-tools/38.0.0rc2
+
+      - name: Fix sdkmanager for buildozer
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          mkdir -p $SDK/tools/bin
+          printf '#!/bin/bash\nexec %s/cmdline-tools/latest/bin/sdkmanager "$@"\n' "$SDK" > $SDK/tools/bin/sdkmanager
+          chmod +x $SDK/tools/bin/sdkmanager
+          $SDK/tools/bin/sdkmanager --sdk_root=$SDK --version
 
       - name: Build with buildozer
         run: buildozer -v android debug
